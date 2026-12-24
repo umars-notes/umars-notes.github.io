@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Umar's notes</title>
+<meta name="description" content="Essays by Umar on life and whatever is on his mind.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: light; }
+body {
+  max-width: 38em;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  background: #fff;
+  color: #111;
+  font: 17px/1.65 Tahoma, Verdana, system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+a { color: #00e; }
+a:visited { color: #551a8b; }
+header strong { text-transform: uppercase; letter-spacing: .25em; }
+.sub { margin: 0 0 1.2em; color: #595959; }
+h1, h2 { line-height: 1.25; }
+h1 { font-size: 1.6em; margin: 1.2em 0 .2em; }
+h2 { font-size: 1.2em; margin: 1.8em 0 .4em; }
+img { max-width: 100%; height: auto; }
+pre { overflow-x: auto; }
+blockquote { margin: 1em 0; padding-left: 1em; border-left: 2px solid #ccc; }
+time { color: #595959; }
+nav a { display: inline-block; padding: 8px 0; margin-right: 1em; }
+#list { list-style: none; padding: 0; }
+#list li { margin: 0 0 .5em; }
+#list a { display: inline-block; padding: 4px 0; }
+#list time { display: inline-block; width: 7.5em; }
+footer { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ccc; }
+@media (max-width: 480px) {
+  #list li { margin-bottom: 1em; }
+  #list time { display: block; font-size: .9em; }
+  #list a { padding: 0 0 4px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <strong>Umar's notes</strong>
+  <nav><a href="#home">Essays</a><a href="#about">About</a></nav>
+</header>
+
+<main>
+
+<section id="home">
+  <h1>Essays</h1>
+  <p class="sub">On life and whatever is on my mind</p>
+  <ul id="list"></ul>
+  <p id="empty" hidden>Nothing here yet.</p>
+</section>
+
+<section id="about">
+  <h1>About</h1>
+  <p class="sub">Who writes these notes</p>
+  <p>I'm Umar. This is where I write about life and whatever is on my mind.</p>
+</section>
+
+<!--
+  ESSAYS
+  To add one, paste this block below, then change its id, title, date and text:
+
+  <article id="my-essay">
+    <h1>Title</h1>
+    <time datetime="2026-12-31"></time>
+    <p>First paragraph.</p>
+  </article>
+
+  The id becomes the link (#my-essay): use lowercase letters, numbers and hyphens.
+  The list on the front page builds itself, newest first.
+-->
+
+</main>
+
+<footer>
+  Contact: <a href="mailto:fathi.umar@icloud.com">fathi.umar@icloud.com</a>
+</footer>
+
+<script>
+{
+  const essays = [...document.querySelectorAll('article')];
+  const pages = [...document.querySelectorAll('main > section, main > article')];
+  const date = p => p.querySelector('time').dateTime;
+
+  // Write each date out, e.g. 24 Dec 2026
+  for (const t of document.querySelectorAll('article time')) {
+    const [y, m, d] = t.dateTime.split('-').map(Number);
+    t.textContent = new Date(y, m - 1, d)
+      .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  // Build the front page list, newest first
+  for (const p of [...essays].sort((a, b) => date(b).localeCompare(date(a)))) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + p.id;
+    a.textContent = p.querySelector('h1').textContent;
+    li.append(p.querySelector('time').cloneNode(true), ' ', a);
+    document.getElementById('list').append(li);
+  }
+
+  document.getElementById('empty').hidden = essays.length > 0;
+
+  // Show one page at a time
+  const show = () => {
+    const page = pages.find(p => p.id === location.hash.slice(1)) || pages[0];
+    for (const p of pages) p.hidden = p !== page;
+    document.title = page.id === 'home'
+      ? "Umar's notes"
+      : page.querySelector('h1').textContent + " - Umar's notes";
+    scrollTo(0, 0);
+  };
+  addEventListener('hashchange', show);
+  show();
+}
+</script>
+</body>
+</html>
